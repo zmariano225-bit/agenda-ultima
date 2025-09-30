@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Personal</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<!-- Icono personalizado para PWA -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='30' fill='%23d4af37'/><text x='96' y='118' text-anchor='middle' font-family='Cinzel, serif' font-weight='700' font-size='80' fill='%238e24aa'>MZ</text></svg>">
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Agenda Personal%22,%22short_name%22:%22Agenda MZ%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23d1a3d6%22,%22theme_color%22:%22%23ab47bc%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='30' fill='%23d4af37'/><text x='96' y='118' text-anchor='middle' font-family='Cinzel, serif' font-weight='700' font-size='80' fill='%238e24aa'>MZ</text></svg>%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
+<style>
+<!-- Manifest para app instalable -->
+<link rel="manifest" href="data:application/manifest+json,{
+  %22name%22:%22Agenda Personal%22,
+  %22short_name%22:%22Agenda MZ%22,
+  %22start_url%22:%22.%22,
+  %22display%22:%22standalone%22,
+  %22background_color%22:%22%23d1a3d6%22,
+  %22theme_color%22:%22%23ab47bc%22,
+  %22icons%22:[{
+    %22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='30' fill='%23d4af37'/><text x='96' y='118' text-anchor='middle' font-family='Cinzel, serif' font-weight='700' font-size='80' fill='%238e24aa'>MZ</text></svg>%22,
+    %22sizes%22:%22192x192%22,
+    %22type%22:%22image/svg+xml%22
+  }]
+}">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* === MÁSCARA PRINCIPAL === */
+    .mascara-agenda {
+      background: linear-gradient(135deg, #0a0a0a, #2a2a2a, #1a1a1a);
+      border: 2px solid #cccccc;
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 520px;
+      margin: 12px auto;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: #eee;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 20px;
+    }
+
+    /* === TÍTULO 3D === */
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 2.2em;
+      margin: 8px 0 12px;
+      color: #4a4a4a;
+      text-shadow:
+        0 2px 0 #ffffff,
+        0 4px 0 #cccccc,
+        0 6px 3px rgba(0,0,0,0.3);
+      letter-spacing: -0.5px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* === LOGO MZ - LETRAS MÁS CHICAS Y CONTENIDAS === */
+    .logo-mz {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #2c5a7a;
+      border: 2px solid #c0c0c0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.9em; /* ✅ más chico */
+      color: white;
+      user-select: none;
+    }
+
+    /* === CALENDARIO - COLOR MÁS CLARO + BORDE INFERIOR === */
+    .calendar {
+      background: #d1a3d6; /* ✅ más claro que #ab47bc */
+      border-bottom: 2px solid #cccccc; /* ✅ línea inferior gris claro */
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 16px;
+      color: #333;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    #mes-actual {
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      font-size: 1.1em;
+      color: #222;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+
+    .calendar-day-header {
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.65em;
+      padding: 3px 0;
+      color: #222;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7em;
+      background: white;
+      color: #333;
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .calendar-day.other-month {
+      color: #aaa;
+      background: #f5f5f5;
+    }
+
+    .calendar-day.today {
+      background: #e6c4e6;
+      font-weight: bold;
+    }
+
+    .calendar-day.has-notes::after {
+      content: "•";
+      position: absolute;
+      bottom: 1px;
+      color: #8e24aa;
+      font-size: 1.2em;
+    }
+
+    .calendar-day.selected {
+      outline: 2px solid #ab47bc;
+      outline-offset: -1px;
+    }
+
+    /* === BOTONES CON ANIMACIÓN === */
+    .barra-acciones {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn-accion {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      border-radius: 6px;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      font-size: 0.95em;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-accion:active {
+      animation: saltar 0.4s ease;
+    }
+
+    @keyframes saltar {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0); }
+    }
+
+    .btn-fecha {
+      background: #8e24aa;
+      color: white;
+    }
+
+    .btn-nueva, .btn-agregar {
+      background: #ab47bc;
+      color: white;
+    }
+
+    /* === ETIQUETAS Y TEXTO === */
+    label {
+      color: white;
+      font-weight: bold;
+      margin-bottom: 6px;
+      display: block;
+      font-size: 0.95em;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      padding: 10px;
+      border: 1px solid #555;
+      border-radius: 8px;
+      font-family: Arial, sans-serif;
+      font-size: 1em;
+      min-height: 70px;
+      resize: vertical;
+      background: #222;
+      color: white;
+    }
+
+    .notas-container h2 {
+      color: white;
+      font-size: 1.3em;
+      margin: 20px 0 12px;
+    }
+
+    .nota {
+      background: #1e1e1e;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border-left: 3px solid #ab47bc;
+      color: white;
+    }
+
+    .nota-header {
+      font-weight: bold;
+      color: #d1a3d6;
+      margin-bottom: 6px;
+      font-size: 0.95em;
+    }
+
+    .acciones {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-edit, .btn-delete {
+      padding: 5px 10px;
+      font-size: 0.85em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-edit {
+      background: #5d3a7a;
+      color: white;
+    }
+
+    .btn-delete {
+      background: #b73a3a;
+      color: white;
+    }
+
+    /* === CONFIRMACIÓN === */
+    .overlay-confirm {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      display: none;
+    }
+
+    .confirm-box {
+      background: #2a2a2a;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid #555;
+      max-width: 300px;
+      width: 90%;
+    }
+
+    .confirm-box button {
+      margin-top: 12px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .confirm-yes { background: #b73a3a; color: white; }
+    .confirm-no { background: #444; color: white; margin-left: 8px; }
+
+    @media (max-width: 500px) {
+      .calendar-day { font-size: 0.6em; }
+      h1 { font-size: 1.8em; }
+      .logo-mz { width: 40px; height: 40px; font-size: 0.8em; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mascara-agenda">
+
+    <h1>
+      <span>Agenda Personal</span>
+      <div class="logo-mz">MZ</div>
+    </h1>
+
+    <!-- Calendario con fondo claro y borde inferior -->
+    <div class="calendar">
+      <div class="calendar-header">
+        <button onclick="cambiarMes(-1)" style="background:#ab47bc;color:white;border:none;border-radius:50%;width:26px;height:26px;font-weight:bold;font-size:0.9em;">◀</button>
+        <div id="mes-actual"></div>
+        <button onclick="cambiarMes(1)" style="background:#ab47bc;color:white;border:none;border-radius:50%;width:26px;height:26px;font-weight:bold;font-size:0.9em;">▶</button>
+      </div>
+      <div class="calendar-grid">
+        <div class="calendar-day-header">D</div>
+        <div class="calendar-day-header">L</div>
+        <div class="calendar-day-header">M</div>
+        <div class="calendar-day-header">M</div>
+        <div class="calendar-day-header">J</div>
+        <div class="calendar-day-header">V</div>
+        <div class="calendar-day-header">S</div>
+      </div>
+      <div class="calendar-grid" id="calendario"></div>
+    </div>
+
+    <!-- Tres botones -->
+    <div class="barra-acciones">
+      <button id="btn-fecha" class="btn-accion btn-fecha" disabled>Ninguna fecha</button>
+      <button class="btn-accion btn-nueva" onclick="document.getElementById('texto').focus()">Nueva anotación</button>
+      <button class="btn-accion btn-agregar" onclick="guardarNota()">Agregar nota</button>
+    </div>
+
+    <div class="input-group">
+      <label>Escribe tu nota aquí:</label>
+      <textarea id="texto" placeholder="Tu anotación..."></textarea>
+    </div>
+
+    <div class="notas-container">
+      <h2>Mis anotaciones</h2>
+      <div id="lista-notas"></div>
+    </div>
+
+  </div>
+
+  <div class="overlay-confirm" id="overlayConfirm">
+    <div class="confirm-box">
+      <div>¿Eliminar esta anotación?</div>
+      <button class="confirm-yes" onclick="confirmarBorrado(true)">Sí, borrar</button>
+      <button class="confirm-no" onclick="confirmarBorrado(false)">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    let fechaActual = new Date();
+    let notas = JSON.parse(localStorage.getItem('notasAgendaPersonal')) || {};
+    let fechaSeleccionada = null;
+    let notaABorrar = null;
+
+    function formatearFechaISO(fecha) {
+      const año = fecha.getFullYear();
+      const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+      const dia = String(fecha.getDate()).padStart(2, '0');
+      return `${año}-${mes}-${dia}`;
+    }
+
+    function formatearFechaDigital(fecha) {
+      const d = fecha.getDate();
+      const m = fecha.getMonth() + 1;
+      const y = fecha.getFullYear();
+      return `${d}-${m}-${y}`;
+    }
+
+    window.onload = function() {
+      actualizarCalendario();
+      mostrarNotas();
+    };
+
+    // === CALENDARIO ===
+    function diasEnMes(mes, año) {
+      return new Date(año, mes + 1, 0).getDate();
+    }
+
+    function primerDiaMes(mes, año) {
+      return new Date(año, mes, 1).getDay();
+    }
+
+    function actualizarCalendario() {
+      const año = fechaActual.getFullYear();
+      const mes = fechaActual.getMonth();
+      const nombreMes = fechaActual.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+      document.getElementById('mes-actual').textContent = 
+        nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
+
+      const diasMes = diasEnMes(mes, año);
+      const primerDia = primerDiaMes(mes, año);
+      const hoy = new Date();
+      const hoyISO = formatearFechaISO(hoy);
+
+      let html = '';
+
+      const diasMesAnterior = diasEnMes(mes - 1, año);
+      for (let i = 0; i < primerDia; i++) {
+        html += `<div class="calendar-day other-month">${diasMesAnterior - primerDia + i + 1}</div>`;
+      }
+
+      for (let dia = 1; dia <= diasMes; dia++) {
+        const fecha = new Date(año, mes, dia);
+        const fechaISO = formatearFechaISO(fecha);
+        const esHoy = fechaISO === hoyISO;
+        const tieneNotas = notas[fechaISO] && notas[fechaISO].length > 0;
+        const esSeleccionado = fechaSeleccionada && formatearFechaISO(fechaSeleccionada) === fechaISO;
+        let clases = 'calendar-day';
+        if (esHoy) clases += ' today';
+        if (tieneNotas) clases += ' has-notes';
+        if (esSeleccionado) clases += ' selected';
+        html += `<div class="${clases}" onclick="seleccionarFecha(${año}, ${mes}, ${dia})">${dia}</div>`;
+      }
+
+      const totalCeldas = 42;
+      const celdasLlenas = primerDia + diasMes;
+      for (let i = 1; i <= totalCeldas - celdasLlenas; i++) {
+        html += `<div class="calendar-day other-month">${i}</div>`;
+      }
+
+      document.getElementById('calendario').innerHTML = html;
+      actualizarBotonFecha();
+    }
+
+    function cambiarMes(direccion) {
+      fechaActual.setMonth(fechaActual.getMonth() + direccion);
+      actualizarCalendario();
+    }
+
+    function seleccionarFecha(año, mes, dia) {
+      fechaSeleccionada = new Date(año, mes, dia);
+      actualizarCalendario();
+      actualizarBotonFecha();
+    }
+
+    function actualizarBotonFecha() {
+      const btn = document.getElementById('btn-fecha');
+      if (fechaSeleccionada) {
+        btn.textContent = formatearFechaDigital(fechaSeleccionada);
+        btn.disabled = false;
+      } else {
+        btn.textContent = "Ninguna fecha";
+        btn.disabled = true;
+      }
+    }
+
+    // === NOTAS ===
+    function guardarNota() {
+      const texto = document.getElementById('texto').value.trim();
+      if (!fechaSeleccionada) {
+        // ✅ Alerta limpia, sin "esta página pide..."
+        alert("Selecciona una fecha en el calendario.");
+        return;
+      }
+      if (!texto) {
+        alert("Escribe algo en la nota."); // ✅ mensaje limpio
+        return;
+      }
+
+      const fechaISO = formatearFechaISO(fechaSeleccionada);
+      if (!notas[fechaISO]) notas[fechaISO] = [];
+      notas[fechaISO].push(texto);
+      localStorage.setItem('notasAgendaPersonal', JSON.stringify(notas));
+
+      document.getElementById('texto').value = '';
+      mostrarNotas();
+    }
+
+    function mostrarNotas() {
+      const contenedor = document.getElementById('lista-notas');
+      let todas = [];
+      for (const fechaISO in notas) {
+        if (Array.isArray(notas[fechaISO])) {
+          notas[fechaISO].forEach((texto, idx) => {
+            todas.push({ fechaISO, texto, idx });
+          });
+        }
+      }
+
+      todas.sort((a, b) => new Date(b.fechaISO) - new Date(a.fechaISO));
+
+      if (todas.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center;color:#888;">No hay anotaciones.</p>';
+        return;
+      }
+
+      let html = '';
+      todas.forEach(item => {
+        const fechaObj = new Date(item.fechaISO);
+        const fechaBonita = fechaObj.toLocaleDateString('es-ES', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+
+        html += `
+          <div class="nota">
+            <div class="nota-header">${fechaBonita}</div>
+            <div>${item.texto.replace(/\n/g, '<br>')}</div>
+            <div class="acciones">
+              <button class="btn-edit" onclick="editarNota('${item.fechaISO}', ${item.idx})">✏️ Editar</button>
+              <button class="btn-delete" onclick="mostrarConfirmacion('${item.fechaISO}', ${item.idx})">🗑️ Borrar</button>
+            </div>
+          </div>
+        `;
+      });
+
+      contenedor.innerHTML = html;
+    }
+
+    function editarNota(fechaISO, idx) {
+      const textoActual = notas[fechaISO][idx];
+      const nuevo = prompt("Edita tu nota:", textoActual);
+      if (nuevo !== null && nuevo.trim() !== "") {
+        notas[fechaISO][idx] = nuevo.trim();
+        localStorage.setItem('notasAgendaPersonal', JSON.stringify(notas));
+        mostrarNotas();
+        actualizarCalendario();
+      }
+    }
+
+    function mostrarConfirmacion(fecha, idx) {
+      notaABorrar = { fecha, idx };
+      document.getElementById('overlayConfirm').style.display = 'flex';
+    }
+
+    function confirmarBorrado(confirmado) {
+      document.getElementById('overlayConfirm').style.display = 'none';
+      if (!confirmado) return;
+
+      const { fecha, idx } = notaABorrar;
+      if (notas[fecha] && notas[fecha][idx] !== undefined) {
+        notas[fecha].splice(idx, 1);
+        if (notas[fecha].length === 0) delete notas[fecha];
+        localStorage.setItem('notasAgendaPersonal', JSON.stringify(notas));
+        mostrarNotas();
+        actualizarCalendario();
+      }
+      notaABorrar = null;
+    }
+  </script>
+</body>
+</html>
